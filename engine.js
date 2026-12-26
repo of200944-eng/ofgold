@@ -112,7 +112,9 @@ return{events,x,analysis:a,price}}
 function message(e){const s=e.s,side=s.dir>0?'🟢 BUY':'🔴 SELL',time=new Date(s.t).toLocaleString('en-GB',{timeZone:'Asia/Dhaka',hour12:true});
 if(e.type==='result')return(s.result==='TP'?'✅ TARGET PROFIT হিট':s.result==='SL'?'❌ STOP LOSS হিট':'⌛ সিগন্যালের মেয়াদ শেষ')+'\nXAU/USD '+side+' @ '+s.entry;
 return'🏆 OF GOLD সিগন্যাল\nXAU/USD  '+side+'\n\n▶️ Entry: '+s.entry+'\n🛑 Stop Loss: '+s.sl+'\n🎯 Take Profit: '+s.tp+'\n\n📊 কনফ্লুয়েন্স স্কোর: '+s.score+'%\n🕒 '+time+' (ঢাকা)\n⚠️ লাভের নিশ্চয়তা নেই। ঝুঁকি ১-২% রাখুন।'}
-function parse(j){if(!j||!j.values)throw new Error((j&&j.message)||'ডেটা পাওয়া যায়নি');return j.values.map(v=>({t:Date.parse(v.datetime.replace(' ','T')+'Z'),o:+v.open,h:+v.high,l:+v.low,c:+v.close})).sort((a,b)=>a.t-b.t)}
+function parse(j){if(!j||!j.values)throw new Error((j&&j.message)||'ডেটা পাওয়া যায়নি');return j.values.map(v=>({t:Date.parse(v.datetime.replace(' ','T')+'Z'),o:+v.open,h:+v.high,l:+v.low,c:+v.close})).filter(k=>isOpen(k.t)).sort((a,b)=>a.t-b.t)}
+/* gold is closed on weekends, 25 Dec and 1 Jan: the feed still sends junk bars then */
+function isOpen(t){const d=new Date(t),w=d.getUTCDay(),h=d.getUTCHours(),md=(d.getUTCMonth()+1)*100+d.getUTCDate();return!(w===6||(w===5&&h>=22)||(w===0&&h<23)||md===1225||md===101)}
 const url=key=>'https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=15min&outputsize=5000&timezone=UTC&apikey='+encodeURIComponent(key);
 return{prepare,evaluate,backtest,step,message,parse,url,outcome}
 })();
