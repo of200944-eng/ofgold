@@ -1,0 +1,30 @@
+name: OF GOLD Bot
+on:
+  schedule:
+    - cron: '1,6,11,16,21,26,31,36,41,46,51,56 * * * 1-5'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test message'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: ofgold
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node bot.js
+        env:
+          TWELVE_KEY: ${{ secrets.TWELVE_KEY }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          TEST: ${{ inputs.test }}
+      - run: |
+          git add state.json
+          git diff --cached --quiet || (git config user.name bot && git config user.email bot@users.noreply.github.com && git commit -m state && git push)
